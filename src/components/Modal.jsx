@@ -1,57 +1,6 @@
-import React from 'react';
-import parser from 'html-react-parser';
-
-export default function Modal({ modalData }) {
-  const { thumbUrl, details } = modalData;
-  const { title, description, type, langages, platform, country, url } =
-    details;
-  return (
-    <div className="px-modal">
-      <div className="single-project-box">
-        <div className="row align-items-start">
-          <div className="col-lg-7">
-            <img className="border" src={thumbUrl} title alt="Thumbnail" />
-          </div>
-          <div className="col-lg-5 pt-4 pt-lg-0">
-            {title && <h4>{parser(title)}</h4>}
-            {description && <p>{parser(description)}</p>}
-            <div className="about-content">
-              <ul>
-                {type && (
-                  <li className="d-flex">
-                    <span className="col-4 col-lg-3">Type:</span>
-                    <span>{type}</span>
-                  </li>
-                )}
-                {langages && (
-                  <li className="d-flex">
-                    <span className="col-4 col-lg-3">Langages:</span>
-                    <span>{langages}</span>
-                  </li>
-                )}
-                {platform && (
-                  <li className="d-flex">
-                    <span className="col-4 col-lg-3">Platform:</span>
-                    <span>{platform}</span>
-                  </li>
-                )}
-                {country && (
-                  <li className="d-flex">
-                    <span className="col-4 col-lg-3">Country:</span>
-                    <span>{country}</span>
-                  </li>
-                )}
-                {url && (
-                  <li className="d-flex">
-                    <span className="col-4 col-lg-3">Live URL:</span>
-                    <span>{url}</span>
-                  </li>
-                )}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+import React,{useEffect,useRef} from 'react';
+export default function Modal({modalData:p,onClose}){
+ const ref=useRef(null);const closeRef=useRef(null);
+ useEffect(()=>{const dialog=ref.current;const previous=document.activeElement;dialog.showModal();closeRef.current.focus();const before=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=before;if(dialog.open)dialog.close();previous?.focus()}},[]);
+ return <dialog ref={ref} className="project-dialog" aria-labelledby="project-modal-title" onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose()}}}><button ref={closeRef} type="button" className="dialog-close" onClick={onClose} aria-label="Fermer les détails">×</button><div className="dialog-grid"><div><img src={p.thumbUrl} alt={`${p.title} – ${p.visualType}`}/><small>{p.visualType}</small></div><div><p className="project-meta">{p.company} · {p.category}</p><h2 id="project-modal-title">{p.title}</h2>{p.status&&<p className="project-status">{p.status}</p>}<h3>Contexte & objectifs</h3><p>{p.context}</p><h3>Fonctionnalités</h3><ul>{p.features.map(x=><li key={x}>{x}</li>)}</ul><h3>Contributions</h3><ul>{p.contributions.map(x=><li key={x}>{x}</li>)}</ul><h3>Technologies</h3><div className="project-tags">{p.technologies.map(x=><span key={x}>{x}</span>)}</div>{p.url?<a className="detail-link mt-3" href={p.url} target="_blank" rel="noopener noreferrer">Site public (version actuelle) ↗</a>:<p className="confidential-note">Aucun lien de démonstration public fourni.</p>}</div></div></dialog>
 }

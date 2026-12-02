@@ -1,0 +1,9 @@
+services:
+  portfolio:
+    build:
+      context: .
+      args:
+        REACT_APP_CONTACT_ENDPOINT: ${REACT_APP_CONTACT_ENDPOINT:-}
+    ports:
+      - "${PORTFOLIO_PORT:-8080}:80"
+    restart: unless-stopped

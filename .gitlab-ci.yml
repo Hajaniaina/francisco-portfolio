@@ -1,0 +1,51 @@
+stages:
+  - build
+  - deploy
+
+build_portfolio:
+  stage: build
+  image: node:22-bookworm-slim
+  variables:
+    CI: "true"
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+  script:
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+    - npm run verify
+    - npm test -- --runInBand
+    - npm run build
+  artifacts:
+    paths:
+      - build/
+    expire_in: 7 days
+
+# Optional deployment to a dedicated static web root. Manual on default branch.
+deploy_production:
+  stage: deploy
+  image: alpine:3.22
+  needs:
+    - job: build_portfolio
+      artifacts: true
+  resource_group: portfolio-production
+  environment:
+    name: production
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HOST && $DEPLOY_USER && $DEPLOY_PATH && $SSH_PRIVATE_KEY && $SSH_KNOWN_HOSTS'
+      when: manual
+    - when: never
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - chmod 600 "$SSH_PRIVATE_KEY"
+    - chmod 600 "$SSH_KNOWN_HOSTS"
+  script:
+    - |
+      set -eu
+      echo "$DEPLOY_HOST" | grep -Eq '^[a-zA-Z0-9.-]+$'
+      echo "$DEPLOY_USER" | grep -Eq '^[a-zA-Z_][a-zA-Z0-9_-]*$'
+      echo "$DEPLOY_PATH" | grep -Eq '^/[a-zA-Z0-9_/-]+$'
+      test "$DEPLOY_PATH" != '/'
+      rsync -az -e "ssh -i $SSH_PRIVATE_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$SSH_KNOWN_HOSTS" build/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"

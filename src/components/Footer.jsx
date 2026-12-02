@@ -1,11 +1,1 @@
-import React from 'react';
-
-export default function Footer() {
-  return (
-    <footer className="footer">
-      <div className="container">
-        <p className="m-0 text-center">© 2024 copyright all right reserved</p>
-      </div>
-    </footer>
-  );
-}
+import React from 'react';export default function Footer(){return <footer className="footer"><div className="container portfolio-footer"><p>© {new Date().getFullYear()} Francisco Mahatia · Portfolio professionnel</p><a href="#home">Retour en haut ↑</a></div></footer>}

@@ -1,42 +1,4 @@
-import { Icon } from '@iconify/react';
 import React from 'react';
 import SectionHeading from './SectionHeading';
-import Ratings from './Ratings';
-
-export default function Service({ data }) {
-  const { sectionHeading, allService } = data;
-  return (
-    <section className="section" id="services">
-      <div className="container">
-        <SectionHeading
-          miniTitle={sectionHeading.miniTitle}
-          title={sectionHeading.title}
-        />
-        <div className="row gy-5">
-          {allService?.map((item, index) => (
-            <div className="col-sm-6 col-lg-3" key={index}>
-              <div
-                className="services-box"
-                style={{ backgroundImage: `url(${item.imgUrl})` }}
-                // data-aos="fade-left"
-                data-aos-duration="1200"
-                data-aos-delay={index * 100}
-              >
-                <div className="services-body">
-                  <div className="icon">
-                    <Icon icon={item.icon} />
-                  </div>
-                  <h5>{item.title}</h5>
-                  <p>{item.subTitle}</p>
-                  <div className="rating-wrap">
-                    <Ratings ratings={item.ratings} />
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+const paths={code:'M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18',web:'M3 4h18v16H3zM3 9h18M6 6.5h1m2 0h1',phone:'M7 2h10v20H7zM10 18h4',server:'M3 3h18v7H3zM3 14h18v7H3zM6 6h2m-2 11h2',database:'M3 6a9 3 0 1 0 18 0A9 3 0 1 0 3 6v12a9 3 0 1 0 18 0V6M3 12a9 3 0 0 0 18 0',card:'M2 5h20v14H2zM2 10h20M5 15h5',pipeline:'M3 3h5v5H3zM16 16h5v5h-5zM16 3h5v5h-5zM8 5h8M18.5 8v8',ai:'M7 7h10v10H7zM9 2v5m6-5v5M9 17v5m6-5v5M2 9h5m-5 6h5m10-6h5m-5 6h5M10 10h4v4h-4z',tools:'M14 4a6 6 0 0 0-7 8L2 17l5 5 5-5a6 6 0 0 0 8-7l-4 4-4-4z'};
+export default function Service({data}){return <section className="section" id="services"><div className="container"><SectionHeading {...data.sectionHeading}/><p className="section-intro">Une expertise organisée par domaine, sans notation arbitraire.</p><div className="skill-grid">{data.allService.map(item=><article className="skill-card" key={item.title} data-aos="fade-up"><div className="skill-icon"><svg viewBox="0 0 24 24" width="27" height="27" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[item.icon]}/></svg></div><h3>{item.title}</h3><p>{item.subTitle}</p></article>)}</div></div></section>}

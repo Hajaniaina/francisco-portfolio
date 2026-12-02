@@ -1,117 +1,14 @@
-import React, { useState } from 'react';
-
-export default function ContactForm() {
-  const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
-
-  // Handler for input field changes
-  const handleInputChange = event => {
-    const { name, value } = event.target;
-    setFormData(prevFormData => ({
-      ...prevFormData,
-      [name]: value,
-    }));
-  };
-
-  const onSubmit = async event => {
-    event.preventDefault();
-    setLoading(true);
-    const formData = new FormData(event.target);
-
-    formData.append('access_key', '4e1174cf-4e02-462c-a5ff-075ad89c3460');
-
-    const object = Object.fromEntries(formData);
-    const json = JSON.stringify(object);
-
-    const res = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: json,
-    }).then(res => res.json());
-
-    if (res.success) {
-      setFormData({ name: '', email: '', subject: '', message: '' });
-      setLoading(false);
-    }
-  };
-  return (
-    <form id="contact-form" onSubmit={onSubmit}>
-      <div className="row gx-3 gy-4">
-        <div className="col-md-6">
-          <div className="form-group">
-            <label className="form-label">Votre nom</label>
-            <input
-              name="name"
-              placeholder="Nom *"
-              className="form-control"
-              type="text"
-              value={formData.name}
-              onChange={handleInputChange}
-              required
-            />
-          </div>
-        </div>
-        <div className="col-md-6">
-          <div className="form-group">
-            <label className="form-label">Votre e-mail</label>
-            <input
-              name="email"
-              placeholder="E-mail *"
-              className="form-control"
-              type="email"
-              value={formData.email}
-              onChange={handleInputChange}
-              required
-            />
-          </div>
-        </div>
-        <div className="col-12">
-          <div className="form-group">
-            <label className="form-label">Objet</label>
-            <input
-              name="subject"
-              placeholder="Objet *"
-              className="form-control"
-              type="text"
-              value={formData.subject}
-              onChange={handleInputChange}
-              required
-            />
-          </div>
-        </div>
-        <div className="col-md-12">
-          <div className="form-group">
-            <label className="form-label">Votre message</label>
-            <textarea
-              name="message"
-              placeholder="Votre message *"
-              rows={4}
-              className="form-control"
-              value={formData.message}
-              onChange={handleInputChange}
-              required
-            />
-          </div>
-        </div>
-        <div className="col-md-12">
-          <div className="send">
-            <button
-              className={`px-btn w-100 ${loading ? 'disabled' : ''}`}
-              type="submit"
-            >
-              {loading ? 'Envoi...' : 'Envoyer'}
-            </button>
-          </div>
-        </div>
-      </div>
-    </form>
-  );
+import React,{useState} from 'react';
+// A public endpoint is not a secret. Never put an access key in REACT_APP_*.
+const endpoint=process.env.REACT_APP_CONTACT_ENDPOINT || '';
+export default function ContactForm({email}){
+ const [status,setStatus]=useState('idle');
+ async function submit(e){
+  e.preventDefault(); if(status==='sending')return;
+  const form=e.currentTarget;const f=new FormData(form);
+  if(!endpoint){const subject=encodeURIComponent(f.get('subject').trim());const body=encodeURIComponent(`Nom : ${f.get('name')}\nE-mail : ${f.get('email')}\n\n${f.get('message')}`);window.location.href=`mailto:${email}?subject=${subject}&body=${body}`;setStatus('opened');return}
+  setStatus('sending');
+  try{const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f)),signal:AbortSignal.timeout(15000)});const result=await res.json();if(!res.ok||result.success!==true)throw new Error('Envoi non confirmé');form.reset();setStatus('sent')}catch{setStatus('error')}
+ }
+ return <form onSubmit={submit} className="portfolio-form"><div className="row g-3"><div className="col-md-6"><label htmlFor="contact-name">Votre nom *</label><input className="form-control" id="contact-name" name="name" autoComplete="name" required maxLength="120"/></div><div className="col-md-6"><label htmlFor="contact-email">Votre e-mail *</label><input className="form-control" id="contact-email" name="email" type="email" autoComplete="email" required maxLength="254"/></div><div className="col-12"><label htmlFor="contact-subject">Objet *</label><input className="form-control" id="contact-subject" name="subject" required maxLength="120"/></div><div className="col-12"><label htmlFor="contact-message">Votre message *</label><textarea className="form-control" id="contact-message" name="message" required rows="5" maxLength="1800"/></div><div className="contact-honeypot" aria-hidden="true"><label htmlFor="contact-website">Site web (laisser vide)</label><input id="contact-website" name="website" tabIndex="-1" autoComplete="off"/></div><div className="col-12"><p className="form-note">{endpoint?'Les informations saisies sont utilisées pour traiter votre demande via le service de messagerie. Ne transmettez pas de données sensibles.':'Le formulaire prépare un message dans votre application de messagerie. Aucun message n’est envoyé automatiquement depuis le site.'}</p><button className="px-btn" disabled={status==='sending'} type="submit">{status==='sending'?'Envoi en cours…':endpoint?'Envoyer le message ↗':'Ouvrir la messagerie ↗'}</button><div aria-live="polite">{status==='opened'&&<p className="form-note mt-3">Si votre messagerie ne s’ouvre pas, envoyez directement votre message à <a href={`mailto:${email}`}>{email}</a>.</p>}{status==='sent'&&<p className="form-note mt-3">Votre message a été accepté par le service de contact.</p>}{status==='error'&&<p className="form-note mt-3" role="alert">L’envoi n’a pas été confirmé. Réessayez ou écrivez à <a href={`mailto:${email}`}>{email}</a>.</p>}</div></div></div></form>
 }
